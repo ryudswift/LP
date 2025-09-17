@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RyudSwift Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            text-align: center;
+            color: #aaa;
+            max-width: 600px;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card-wrapper {
+            width: 300px;
+            height: 400px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .card-wrapper:hover .card {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #43cea2, #185a9d);
+            text-align: center;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #185a9d, #43cea2);
+            transform: rotateY(180deg);
+            padding: 30px 25px;
+            overflow-y: auto;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin: 20px 0;
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-description {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #f0f0f0;
+        }
+
+        .card-link {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .card-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #4ecdc4;
+            border-bottom: 2px solid #4ecdc4;
+            padding-bottom: 10px;
+        }
+
+        .modal-body {
+            margin: 20px 0;
+            line-height: 1.7;
+        }
+
+        .modal-link {
+            display: inline-block;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .modal-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .github-section {
+            margin-top: 50px;
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            max-width: 800px;
+        }
+
+        .github-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid #4ecdc4;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .github-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .github-link {
+            display: inline-block;
+            background: linear-gradient(90deg, #f8efba, #e9d362);
+            color: #1a1a2e;
+            padding: 12px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .github-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cards-container {
+                gap: 20px;
+            }
+            
+            .card-wrapper {
+                width: 280px;
+                height: 380px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-wrapper {
+                width: 100%;
+                max-width: 320px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Animation for entrance */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-wrapper {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .card-wrapper:nth-child(1) { animation-delay: 0.1s; }
+        .card-wrapper:nth-child(2) { animation-delay: 0.2s; }
+        .card-wrapper:nth-child(3) { animation-delay: 0.3s; }
+        .card-wrapper:nth-child(4) { animation-delay: 0.4s; }
+        .card-wrapper:nth-child(5) { animation-delay: 0.5s; }
+    </style>
+</head>
+<body>
+    <h1>RyudSwift Portfolio</h1>
+    <p class="subtitle">Automation specialist & business strategist passionate about building efficient systems that solve real-world problems. Click on any card to learn more about my projects!</p>
+
+    <div class="cards-container">
+        <!-- Profile Card -->
+        <div class="card-wrapper" onclick="openModal('profile')">
+            <div class="card">
+                <div class="card-front">
+                    <div class="card-icon">👤</div>
+                    <h3 class="card-title">My Profile</h3>
+                    <p class="card-description">Learn more about me, my philosophy, and what drives my passion for automation and systems.</p>
+                </div>
+                <div class="card-back">
+                    <h3 class="card-title">About Me</h3>
+                    <p class="card-description">I'm an automation specialist and business strategist passionate about bridging the gap between technology and real-world outcomes. My focus is on building efficient systems and workflows that solve actual problems.</p>
+                    <a href="https://ryudswift.github.io/Profile/" class="card-link" target="_blank">Visit Profile</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Review Card -->
+        <div class="card-wrapper" onclick="openModal('profileReview')">
+            <div class="card">
+                <div class="card-front">
+                    <div class="card-icon">📊</div>
+                    <h3 class="card-title">Profile Review</h3>
+                    <p class="card-description">A specialized view focused on analytics and review metrics for my profile.</p>
+                </div>
+                <div class="card-back">
+                    <h3 class="card-title">Profile Review</h3>
+                    <p class="card-description">This is a specialized version of my profile focused on analytics, metrics, and review data. Perfect for those interested in the quantitative side of my work.</p>
+                    <a href="https://ryudswift.github.io/Profile-Review/" class="card-link" target="_blank">Visit Review</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- DevDash Card -->
+        <div class="card-wrapper" onclick="openModal('devDash')">
+            <div class="card">
+                <div class="card-front">
+                    <div class="card-icon">💻</div>
+                    <h3 class="card-title">DevDash</h3>
+                    <p class="card-description">Testing out one-shot web page designs with a focus on development and clean interfaces.</p>
+                </div>
+                <div class="card-back">
+                    <h3 class="card-title">DevDash</h3>
+                    <p class="card-description">This is where I experiment with one-shot web page designs. I focus on creating clean, functional interfaces while exploring new development techniques and frameworks.</p>
+                    <a href="https://ryudswift.github.io/devDash/" class="card-link" target="_blank">Visit DevDash</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- IdeaDash Card -->
+        <div class="card-wrapper" onclick="openModal('ideaDash')">
+            <div class="card">
+                <div class="card-front">
+                    <div class="card-icon">💡</div>
+                    <h3 class="card-title">IdeaDash</h3>
+                    <p class="card-description">Aggregating information with purpose and eliminating noise for better focus.</p>
+                </div>
+                <div class="card-back">
+                    <h3 class="card-title">IdeaDash</h3>
+                    <p class="card-description">A project focused on aggregating information with a clear purpose while eliminating unnecessary noise. Designed to help maintain focus and productivity by presenting only what's essential.</p>
+                    <a href="https://ryudswift.github.io/ideaDash/" class="card-link" target="_blank">Visit IdeaDash</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nexus Cards Card -->
+        <div class="card-wrapper" onclick="openModal('nexusCards')">
+            <div class="card">
+                <div class="card-front">
+                    <div class="card-icon">🃏</div>
+                    <h3 class="card-title">Nexus Cards</h3>
+                    <p class="card-description">A gamified learning kit for YouTube content with a growing database.</p>
+                </div>
+                <div class="card-back">
+                    <h3 class="card-title">Nexus Cards</h3>
+                    <p class="card-description">My demo YouTube learning kit that's gamified for better retention. This prototype features a database that's continuously growing, making learning more interactive and engaging.</p>
+                    <a href="https://ryudswift.github.io/nexus-cards/" class="card-link" target="_blank">Visit Nexus Cards</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GitHub Section -->
+    <div class="github-section">
+        <img src="https://github.com/ryudswift.png" alt="RyudSwift GitHub Avatar" class="github-avatar">
+        <h3>Connect on GitHub</h3>
+        <p>Explore my repositories and contributions</p>
+        <a href="https://github.com/ryudswift" class="github-link" target="_blank">Visit My GitHub</a>
+    </div>
+
+    <!-- Modals -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('profile')">&times;</button>
+            <h2 class="modal-title">My Profile</h2>
+            <div class="modal-body">
+                <p>I'm an automation specialist and business strategist passionate about bridging the gap between technology and real-world outcomes. My focus is on building efficient systems and workflows that solve actual problems, not just for the sake of automation itself.</p>
+                <p><strong>What I'm Focused On:</strong></p>
+                <ul>
+                    <li><strong>Workflow Automation & Orchestration:</strong> Deep expertise in designing and implementing automation solutions, especially with tools like n8n.</li>
+                    <li><strong>SaaS Development & Business Strategy:</strong> Advising on lean GTM approaches and helping businesses identify and solve real customer challenges.</li>
+                    <li><strong>Community & Education:</strong> I believe in learning in public and sharing knowledge. I'm currently building resources to help others get started in automation.</li>
+                </ul>
+                <p><strong>My Real Philosophy:</strong> Honestly, I'm too impatient to formally "learn" a language from a book. My real passion is hands-on development and systems work.</p>
+            </div>
+            <a href="https://ryudswift.github.io/Profile/" class="modal-link" target="_blank">Visit My Profile Page</a>
+        </div>
+    </div>
+
+    <div id="profileReview-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('profileReview')">&times;</button>
+            <h2 class="modal-title">Profile Review</h2>
+            <div class="modal-body">
+                <p>This is a specialized version of my profile focused on analytics, metrics, and review data. It's designed to provide a more quantitative view of my work and achievements.</p>
+                <p>The Profile Review page complements my main profile by offering insights into performance metrics, progress tracking, and analytical data that might be of interest to those looking at my work from a more data-driven perspective.</p>
+                <p>Perfect for collaborators, potential partners, or anyone interested in the measurable aspects of my projects and contributions.</p>
+            </div>
+            <a href="https://ryudswift.github.io/Profile-Review/" class="modal-link" target="_blank">Visit Profile Review</a>
+        </div>
+    </div>
+
+    <div id="devDash-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('devDash')">&times;</button>
+            <h2 class="modal-title">DevDash</h2>
+            <div class="modal-body">
+                <p>DevDash is my experimental playground for one-shot web page designs. Here I test out new concepts, UI/UX patterns, and development techniques without the constraints of long-term projects.</p>
+                <p>This space allows me to quickly prototype ideas, experiment with different frameworks, and refine my frontend development skills. It's where I push boundaries and explore creative solutions to web design challenges.</p>
+                <p>The focus is on creating clean, functional, and visually appealing interfaces that solve specific problems or demonstrate particular concepts.</p>
+            </div>
+            <a href="https://ryudswift.github.io/devDash/" class="modal-link" target="_blank">Visit DevDash</a>
+        </div>
+    </div>
+
+    <div id="ideaDash-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('ideaDash')">&times;</button>
+            <h2 class="modal-title">IdeaDash</h2>
+            <div class="modal-body">
+                <p>IdeaDash is designed to aggregate information with purpose while eliminating noise. In today's information-overloaded world, this project aims to create a focused environment for ideation and planning.</p>
+                <p>The core philosophy is that less is more. By carefully curating what information is presented and how it's organized, IdeaDash helps maintain focus on what truly matters for any given project or goal.</p>
+                <p>This is particularly useful for brainstorming sessions, project planning, or any scenario where clarity and focus are essential for success.</p>
+            </div>
+            <a href="https://ryudswift.github.io/ideaDash/" class="modal-link" target="_blank">Visit IdeaDash</a>
+        </div>
+    </div>
+
+    <div id="nexusCards-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('nexusCards')">&times;</button>
+            <h2 class="modal-title">Nexus Cards</h2>
+            <div class="modal-body">
+                <p>Nexus Cards is my gamified YouTube learning kit. This prototype transforms educational content into an interactive, card-based system that makes learning more engaging and memorable.</p>
+                <p>The database is continuously growing, adding new cards based on YouTube content that I find valuable. The gamification elements help track progress, identify mastered topics, and encourage consistent learning.</p>
+                <p>This project combines my interests in education, gamification, and system design to create a unique learning experience that's both fun and effective.</p>
+            </div>
+            <a href="https://ryudswift.github.io/nexus-cards/" class="modal-link" target="_blank">Visit Nexus Cards</a>
+        </div>
+    </div>
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(`${modalId}-modal`).classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling when modal is open
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(`${modalId}-modal`).classList.remove('active');
+            document.body.style.overflow = 'auto'; // Re-enable scrolling
+        }
+
+        // Close modal when clicking outside the content
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+
+        // Add keyboard support for closing modals
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+</html>
